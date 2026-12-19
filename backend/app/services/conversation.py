@@ -97,7 +97,7 @@ class ConversationService:
             results: list[dict] = []
             seen = set()
             for part in queries:
-                for item in self.retriever.search(db, part, top_k=8):
+                for item in self.retriever.search(db, part, top_k=20):
                     if item["evidence_id"] not in seen:
                         seen.add(item["evidence_id"])
                         results.append(item)
@@ -106,7 +106,15 @@ class ConversationService:
             explicit_demo = any(marker in query_key for marker in ("demo", "sample", "synthetic", "fictional", "डेमो", "नमूना", "काल्पनिक"))
             if not explicit_demo:
                 results = [row for row in results if not row["is_synthetic"]]
-            is_comparison = bool(__import__("re").search(r"\b(compare|comparison|difference|versus|vs)\b", request.message, __import__("re").I))
+            lower_message = request.message.lower()
+            is_comparison = (
+                bool(__import__("re").search(
+                    r"\b(compare|comparison|difference|versus|vs)\b",
+                    lower_message,
+                    __import__("re").I,
+                ))
+                or any(term in lower_message for term in ("तुलना", "अंतर", "tulna", "farq"))
+            )
             has_alpha = "alpha" in query_key or "अल्फा" in query_key
             has_beta = "beta" in query_key or "बीटा" in query_key
             requested_variant = None
@@ -122,7 +130,19 @@ class ConversationService:
                 if "checklist" in query_key or "documents" in query_key or "दस्तावेज" in query_key:
                     results = [row for row in results if "checklist" in row["title"].lower() or row["metadata"].get("product_family") == "demo_account_opening"]
                 elif top_family:
-                    results = [row for row in results if row["metadata"].get("product_family") == top_family and row["lexical_score"] >= max_lexical * 0.35]
+                    family_rows = [
+                        row for row in results
+                        if row["metadata"].get("product_family") == top_family
+                    ]
+                    lexical_floor = max_lexical * 0.35
+
+                    # Keep relevant evidence in the requested language,
+                    # even when its lexical score is lower.
+                    results = [
+                        row for row in family_rows
+                        if row["lexical_score"] >= lexical_floor
+                        or row["metadata"].get("content_language") == lang.code
+                    ]
             confidence = self.retriever.normalised_confidence(results)
             if not results or confidence < 0.10:
                 response = ChatResponse(session_id=session_id,
@@ -133,6 +153,10 @@ class ConversationService:
                 resolution = resolve_applicability(results, requested_variant=requested_variant)
                 if is_comparison:
                     resolution.needs_variant_clarification = False
+                    resolution.warnings = [
+                        warning for warning in resolution.warnings
+                        if "multiple variants of the same product family" not in warning.lower()
+                    ]
                 warnings = list(resolution.warnings)
                 conflict_rows = detect_conflicts([{"url": r["url"], "metadata": {**r["metadata"], "facts": r["metadata"].get("facts", {})}} for r in results])
                 if conflict_rows:
@@ -147,8 +171,14 @@ class ConversationService:
                         action="clarify_variant", language=lang.code, confidence=confidence,
                         citations=self._citations(results[:3]), warnings=warnings)
                 else:
-                    chosen = self._select_evidence(results)
-                    response = self._answer_from_records(session_id, lang.code, chosen, "answer", warnings, confidence, question=request.message)
+                    chosen = self._select_evidence(
+                        results, preferred_language=lang.code
+                    )
+                    response = self._answer_from_records(
+                        session_id, lang.code, chosen, "answer", warnings,
+                        confidence, question=request.message,
+                        comparison=is_comparison,
+                    )
 
         # Store only redacted, non-sensitive customer text. The sensitive-input branch exited before this point.
         db.add(ChatTurn(session_id=session_id, role="user", content=redact_pii(request.message)[:3000], language=lang.code))
@@ -162,15 +192,44 @@ class ConversationService:
         return response
 
     @staticmethod
-    def _select_evidence(results: list[dict]) -> list[dict]:
+    def _select_evidence(
+        results: list[dict], preferred_language: str = "en"
+    ) -> list[dict]:
+        # Prefer the requested language, then English, then other available sources.
+        priority = {"en": 1, "hi": 2, "hinglish": 3}
+        priority[preferred_language] = 0
+        ordered = sorted(
+            results,
+            key=lambda row: (
+                priority.get(row["metadata"].get("content_language"), 4),
+                -row["score"],
+            ),
+        )
+
         selected = []
-        seen_docs = set()
-        for row in results:
-            if row["document_id"] not in seen_docs:
-                selected.append(row)
-                seen_docs.add(row["document_id"])
+        seen_variants = set()
+
+        for row in ordered:
+            metadata = row["metadata"]
+            family = metadata.get("product_family")
+            variant = metadata.get("product_variant")
+
+            # Avoid citing the same product variant in multiple languages.
+            group = (
+                (family, variant)
+                if family and variant
+                else ("document", row["document_id"])
+            )
+
+            if group in seen_variants:
+                continue
+
+            selected.append(row)
+            seen_variants.add(group)
+
             if len(selected) >= 3:
                 break
+
         return selected
 
     @staticmethod
@@ -179,7 +238,7 @@ class ConversationService:
                          source_type=r["source_type"], is_synthetic=r["is_synthetic"],
                          status=r["metadata"].get("status", "unknown")) for r in records]
 
-    def _answer_from_records(self, session_id: str, language: str, records: list[dict], action: str, warnings: list[str], confidence: float | None = None, question: str = "") -> ChatResponse:
+    def _answer_from_records(self, session_id: str, language: str, records: list[dict], action: str, warnings: list[str], confidence: float | None = None, question: str = "", comparison: bool = False) -> ChatResponse:
         if not records:
             return ChatResponse(session_id=session_id, answer="I could not find an approved source for that request.", action="abstain", language=language, warnings=warnings)
 
@@ -220,8 +279,41 @@ class ConversationService:
             else:
                 lead = "The retrieved approved source states:\n\n"
             pieces = []
-            for i, record in enumerate(cited_records, 1):
-                pieces.append(f"[{i}] {record['excerpt'][:700]}")
+            fact_key = "monthly_service_charge"
+
+            # Compose a concise comparison only when both values are present
+            # in the retrieved synthetic evidence.
+            can_compare = (
+                comparison
+                and synthetic
+                and len(cited_records) >= 2
+                and all(
+                    record["metadata"].get("facts", {}).get(fact_key)
+                    for record in cited_records
+                )
+            )
+
+            if can_compare:
+                hindi_labels = {"alpha": "अल्फा", "beta": "बीटा"}
+                for i, record in enumerate(cited_records, 1):
+                    variant = record["metadata"].get("product_variant", "product")
+                    value = record["metadata"]["facts"][fact_key]
+
+                    if language == "hi":
+                        label = hindi_labels.get(variant, variant)
+                        pieces.append(
+                            f"{label} का नमूना मासिक सेवा शुल्क: {value} [{i}]"
+                        )
+                    elif language == "hinglish":
+                        pieces.append(
+                            f"{variant.title()} ka sample monthly service charge: {value} [{i}]"
+                        )
+                    else:
+                        pieces.append(f"{variant.title()}: {value} [{i}]")
+            else:
+                for i, record in enumerate(cited_records, 1):
+                    pieces.append(f"[{i}] {record['excerpt'][:700]}")
+
             answer = lead + "\n\n".join(pieces)
 
         if not CitationVerifier.verify(answer, cited_records):

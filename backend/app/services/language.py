@@ -69,7 +69,7 @@ def detect_language(text: str) -> LanguageResult:
 def expand_query(text: str) -> str:
     value = text.lower()
     for phrase, expansion in sorted(TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
-        value = value.replace(phrase, f" {expansion} ")
+        value = value.replace(phrase, f" {phrase} {expansion} ")
     words = re.findall(r"[a-zA-Z]+|[\u0900-\u097F]+|\d+", value)
     expanded = list(words)
     for word in words:

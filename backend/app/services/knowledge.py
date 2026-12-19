@@ -12,37 +12,37 @@ DEMO_DOCS = [
         "url": "demo://au-compass/synthetic/savings-alpha-en",
         "title": "Synthetic demo: Savings Account Alpha (English)",
         "text": "SYNTHETIC DEMONSTRATION CONTENT ONLY. The fictional Demo Savings Account Alpha has a sample monthly service charge of 2 demo credits. This made-up value is for software testing only and is not an AU Bank product, fee, rate or policy. Customers must check the bank's approved schedule of charges for actual terms.",
-        "metadata": {"source_type": "synthetic_demo", "status": "current", "product_family": "demo_savings", "product_variant": "alpha", "customer_cohort": "demo_only", "effective_from": "2026-01-01", "facts": {"monthly_service_charge": "2 demo credits"}, "metadata_confidence": "synthetic_fixture"},
+        "metadata": {"content_language": "en", "source_type": "synthetic_demo", "status": "current", "product_family": "demo_savings", "product_variant": "alpha", "customer_cohort": "demo_only", "effective_from": "2026-01-01", "facts": {"monthly_service_charge": "2 demo credits"}, "metadata_confidence": "synthetic_fixture"},
     },
     {
         "url": "demo://au-compass/synthetic/savings-beta-en",
         "title": "Synthetic demo: Savings Account Beta (English)",
         "text": "SYNTHETIC DEMONSTRATION CONTENT ONLY. The fictional Demo Savings Account Beta has a sample monthly service charge of 3 demo credits. This made-up value is for software testing only and is not an AU Bank product, fee, rate or policy. Customers must check the bank's approved schedule of charges for actual terms.",
-        "metadata": {"source_type": "synthetic_demo", "status": "current", "product_family": "demo_savings", "product_variant": "beta", "customer_cohort": "demo_only", "effective_from": "2026-01-01", "facts": {"monthly_service_charge": "3 demo credits"}, "metadata_confidence": "synthetic_fixture"},
+        "metadata": {"content_language": "en", "source_type": "synthetic_demo", "status": "current", "product_family": "demo_savings", "product_variant": "beta", "customer_cohort": "demo_only", "effective_from": "2026-01-01", "facts": {"monthly_service_charge": "3 demo credits"}, "metadata_confidence": "synthetic_fixture"},
     },
     {
         "url": "demo://au-compass/synthetic/savings-alpha-hi",
         "title": "Synthetic demo: बचत खाता अल्फा (Hindi)",
         "text": "केवल सॉफ्टवेयर परीक्षण के लिए काल्पनिक उदाहरण। डेमो बचत खाता अल्फा का नमूना मासिक सेवा शुल्क 2 डेमो क्रेडिट है। यह वास्तविक AU Bank उत्पाद, शुल्क, दर या नीति नहीं है। वास्तविक जानकारी के लिए बैंक की स्वीकृत शुल्क-सूची देखें।",
-        "metadata": {"source_type": "synthetic_demo", "status": "current", "product_family": "demo_savings", "product_variant": "alpha", "customer_cohort": "demo_only", "effective_from": "2026-01-01", "facts": {"monthly_service_charge": "2 demo credits"}, "metadata_confidence": "synthetic_fixture"},
+        "metadata": {"content_language": "hi", "source_type": "synthetic_demo", "status": "current", "product_family": "demo_savings", "product_variant": "alpha", "customer_cohort": "demo_only", "effective_from": "2026-01-01", "facts": {"monthly_service_charge": "2 demo credits"}, "metadata_confidence": "synthetic_fixture"},
     },
     {
         "url": "demo://au-compass/synthetic/savings-alpha-hinglish",
         "title": "Synthetic demo: Savings Account Alpha (Hinglish)",
         "text": "Yeh sirf synthetic demo content hai. Fictional Demo Savings Account Alpha ka sample monthly service charge 2 demo credits hai. Yeh real AU Bank product, fee, rate ya policy nahi hai. Actual terms ke liye bank ki approved schedule of charges check karein.",
-        "metadata": {"source_type": "synthetic_demo", "status": "current", "product_family": "demo_savings", "product_variant": "alpha", "customer_cohort": "demo_only", "effective_from": "2026-01-01", "facts": {"monthly_service_charge": "2 demo credits"}, "metadata_confidence": "synthetic_fixture"},
+        "metadata": {"content_language": "hinglish", "source_type": "synthetic_demo", "status": "current", "product_family": "demo_savings", "product_variant": "alpha", "customer_cohort": "demo_only", "effective_from": "2026-01-01", "facts": {"monthly_service_charge": "2 demo credits"}, "metadata_confidence": "synthetic_fixture"},
     },
     {
         "url": "demo://au-compass/synthetic/document-checklist-en",
         "title": "Synthetic demo: Example document checklist",
         "text": "SYNTHETIC DEMONSTRATION CONTENT ONLY. A fictional sample account-opening checklist contains proof of identity and proof of address. It is not an AU Bank requirement or policy. The official checklist must be retrieved from an approved AU Bank page before a real customer is advised.",
-        "metadata": {"source_type": "synthetic_demo", "status": "current", "product_family": "demo_account_opening", "product_variant": "sample", "customer_cohort": "demo_only", "facts": {"document_types": "proof of identity; proof of address"}, "metadata_confidence": "synthetic_fixture"},
+        "metadata": {"content_language": "en", "source_type": "synthetic_demo", "status": "current", "product_family": "demo_account_opening", "product_variant": "sample", "customer_cohort": "demo_only", "facts": {"document_types": "proof of identity; proof of address"}, "metadata_confidence": "synthetic_fixture"},
     },
     {
         "url": "demo://au-compass/synthetic/marked-document",
         "title": "Synthetic demo: Marked-discontinued applicability case",
         "text": "SYNTHETIC TEST FIXTURE. A test document contains the marker 'discontinued for incremental sourcing'. The marker alone does not establish whether its terms apply to existing customers. Keep the document labelled and ask the bank to confirm applicability; do not discard it or assume either way.",
-        "metadata": {"source_type": "synthetic_demo", "status": "marked_discontinued", "product_family": "demo_legacy", "product_variant": "legacy", "customer_cohort": "unknown", "facts": {}, "metadata_confidence": "synthetic_fixture"},
+        "metadata": {"content_language": "en", "source_type": "synthetic_demo", "status": "marked_discontinued", "product_family": "demo_legacy", "product_variant": "legacy", "customer_cohort": "unknown", "facts": {}, "metadata_confidence": "synthetic_fixture"},
     },
 ]
 
@@ -160,7 +160,7 @@ def add_document(db: Session, *, url: str, title: str, text: str, metadata: dict
     db.execute(delete(Chunk).where(Chunk.document_id == document.id, Chunk.generation_id == generation.id))
     version_number = document.current_version + 1
     version = DocumentVersion(document_id=document.id, version=version_number, title=title,
-                              source_type=source_type, language="unknown", content_text=cleaned,
+                              source_type=source_type, language=(metadata or {}).get("content_language", "unknown"), content_text=cleaned,
                               content_hash=content_hash, metadata_json=metadata or {}, etag=etag,
                               last_modified=last_modified, is_synthetic=is_synthetic)
     db.add(version)
@@ -184,6 +184,27 @@ def seed_demo_data(db: Session, enabled: bool = True, embedding_provider: str = 
     generation_id = ensure_initial_generation(db)
     existing = db.scalar(select(Document.id).where(Document.canonical_url.like("demo://%")))
     if existing:
+        # Backfill language metadata for demo records already in the local database.
+        for item in DEMO_DOCS:
+            document = db.scalar(
+                select(Document).where(Document.canonical_url == item["url"])
+            )
+            if not document:
+                continue
+
+            version = db.scalar(
+                select(DocumentVersion)
+                .where(DocumentVersion.document_id == document.id)
+                .order_by(DocumentVersion.version.desc())
+                .limit(1)
+            )
+            if version:
+                metadata = dict(version.metadata_json or {})
+                metadata["content_language"] = item["metadata"]["content_language"]
+                version.metadata_json = metadata
+                version.language = item["metadata"]["content_language"]
+
+        db.flush()
         return generation_id
     generation = db.get(IndexGeneration, generation_id)
     for item in DEMO_DOCS:

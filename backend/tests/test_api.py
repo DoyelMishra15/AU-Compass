@@ -14,6 +14,47 @@ def test_demo_question_returns_synthetic_citation(client):
     assert "not an AU Bank" in result["answer"]
 
 
+
+def test_comparison_returns_both_variants_without_stale_warning(client):
+    result = client.post("/v1/chat", json={
+        "message": "Compare the monthly service charges of Demo Savings Account Alpha and Beta.",
+        "language": "en",
+    }).json()
+
+    assert result["action"] == "answer"
+    assert len(result["citations"]) == 2
+    assert "Alpha: 2 demo credits" in result["answer"]
+    assert "Beta: 3 demo credits" in result["answer"]
+    assert not any(
+        "multiple variants" in warning.lower()
+        for warning in result["warnings"]
+    )
+
+
+def test_hindi_query_prefers_hindi_evidence(client):
+    result = client.post("/v1/chat", json={
+        "message": "डेमो बचत खाता अल्फा का नमूना मासिक सेवा शुल्क कितना है?",
+        "language": "hi",
+    }).json()
+
+    assert result["action"] == "answer"
+    assert result["language"] == "hi"
+    assert len(result["citations"]) == 1
+    assert "(Hindi)" in result["citations"][0]["title"]
+
+
+def test_hinglish_query_prefers_hinglish_evidence(client):
+    result = client.post("/v1/chat", json={
+        "message": "Demo Savings Account Alpha ka monthly service charge kitna hai?",
+        "language": "hinglish",
+    }).json()
+
+    assert result["action"] == "answer"
+    assert result["language"] == "hinglish"
+    assert len(result["citations"]) == 1
+    assert "(Hinglish)" in result["citations"][0]["title"]
+
+
 def test_unknown_real_bank_query_abstains(client):
     result = client.post("/v1/chat", json={"message":"What is the real AU Bank savings interest rate today?"}).json()
     assert result["action"] == "abstain"
