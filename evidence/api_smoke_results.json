@@ -1,0 +1,36 @@
+{
+  "mode": "in-process FastAPI TestClient; SQLite; synthetic-only; no external network calls",
+  "checks": [
+    {
+      "check": "health",
+      "passed": true
+    },
+    {
+      "check": "synthetic_answer_with_citation",
+      "passed": true
+    },
+    {
+      "check": "persisted_follow_up",
+      "passed": true
+    },
+    {
+      "check": "real_bank_query_abstains_without_approved_source",
+      "passed": true
+    },
+    {
+      "check": "prompt_injection_refusal",
+      "passed": true
+    },
+    {
+      "check": "sensitive_input_block",
+      "passed": true
+    },
+    {
+      "check": "crawler_default_deny",
+      "passed": true
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "all_passed": true
+}

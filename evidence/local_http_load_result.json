@@ -1,0 +1,14 @@
+{
+  "scope": "Loopback-only HTTP smoke load against current reworked local Uvicorn source using SQLite and synthetic fixtures.",
+  "target": "http://127.0.0.1:8766",
+  "requests": 40,
+  "concurrency": 10,
+  "success": 40,
+  "errors": 0,
+  "p50_ms": 40.0,
+  "max_ms": 767.43,
+  "limitations": [
+    "Single local app process and SQLite database; not a production-scale benchmark.",
+    "No third-party or AU Bank endpoint was contacted."
+  ]
+}

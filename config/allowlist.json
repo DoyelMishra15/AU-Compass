@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "approved_scopes": [],
+  "exclusions": [
+    "/login",
+    "/signin",
+    "/account",
+    "/my-account",
+    "/api/",
+    "/admin",
+    "/checkout"
+  ],
+  "notes": "DEFAULT DENY. Add a host/path scope only after written AUreka organiser/bank authorisation. Sitemap inclusion and robots.txt are not authorisation."
+}

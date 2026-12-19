@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AU Compass · Local MVP</title>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <header class="top"><div class="wordmark">AU <span>Compass</span></div><a href="/admin">Admin console</a></header>
+  <main class="hero">
+    <div class="eyebrow">AUREKA 2026 · UC1 AI DISCOVERY CHALLENGE</div>
+    <h1>Find the answer.<br><em>See the evidence.</em></h1>
+    <p class="lede">A local, Python-first conversational banking information search prototype with hybrid retrieval, verifiable citations, language-aware queries, and controlled abstention.</p>
+    <div class="pillrow"><span>FastAPI</span><span>Hybrid retrieval</span><span>English · Hindi · Hinglish</span><span>Voice input</span></div>
+    <section class="notice"><strong>Prototype data warning</strong><p>This local demo is seeded with deliberately fictional synthetic examples. It does not contain approved AU Bank terms, fees, rates or policies. The external crawler is default-deny and will make no website requests until a written authorised host/path scope is configured.</p></section>
+    <div class="cards">
+      <article><small>01 · DISCOVER</small><h2>Ask naturally</h2><p>Type or speak in English, Hindi or Hinglish. The transcript stays editable.</p></article>
+      <article><small>02 · VERIFY</small><h2>Evidence first</h2><p>Hybrid lexical and vector retrieval finds passages. Citation and numeric checks run before an answer is returned.</p></article>
+      <article><small>03 · GOVERN</small><h2>Know when to stop</h2><p>Insufficient evidence, conflicting facts, sensitive details and transaction requests trigger a safe response.</p></article>
+    </div>
+    <div class="actions"><a class="primary" href="#demo">Open the assistant</a><a class="secondary" href="/docs">API documentation</a><a class="secondary" href="/admin">Admin status</a></div>
+    <section class="tech"><h2>Built to be inspectable</h2><p>Modular Python API · PostgreSQL/pgvector profile · SQLite local fallback · authorised sitemap crawler · 24-hour scheduler · admin refresh and generation rollback · embeddable Shadow DOM widget · reproducible synthetic benchmark.</p></section>
+  </main>
+  <footer>AU Compass is an independent hackathon prototype concept. It is not an official AU Bank service or integration.</footer>
+  <script src="/widget/au-compass.js" data-api-base="/v1" data-open="true" data-placement="bottom-right" defer></script>
+</body>
+</html>

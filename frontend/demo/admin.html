@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AU Compass Admin</title><link rel="stylesheet" href="/assets/site.css"></head>
+<body class="admin-page">
+<header class="top"><div class="wordmark">AU <span>Compass</span> · Admin</div><a href="/demo">Back to demo</a></header>
+<main class="admin-shell">
+  <div class="eyebrow">OPERATIONS · LOCAL PROTOTYPE</div><h1>Knowledge operations</h1>
+  <p class="lede">Inspect crawl runs, authorised scope, index generations and source freshness. External crawling remains disabled unless you explicitly configure organiser-authorised scopes.</p>
+  <section class="panel-card"><label for="token">Admin bearer token</label><input id="token" type="password" autocomplete="off" placeholder="Paste ADMIN_API_TOKEN from your local .env"><div class="actions"><button id="load">Load status</button><button id="refresh">Run refresh now</button></div><p class="muted" id="message" role="status">Admin access is protected by the local bearer token.</p></section>
+  <section class="panel-card"><h2>Current status</h2><pre id="status">Not loaded</pre></section>
+  <section class="panel-card"><h2>Recent crawl runs</h2><div id="runs" class="tableish">Not loaded</div></section>
+  <section class="panel-card"><h2>Indexed sources</h2><div id="sources" class="tableish">Not loaded</div></section>
+  <section class="panel-card"><h2>Index generations</h2><div id="generations" class="tableish">Not loaded</div></section>
+  <section class="panel-card"><h2>Authorised source upload</h2><p class="muted">Only upload synthetic/public or organiser-authorised material. Check the permission box only after you have permission to use the source.</p><form id="upload"><input name="file" type="file" required><label class="check"><input name="source_authorised" type="checkbox" required> I confirm I have permission to use this source.</label><button type="submit">Ingest document</button></form></section>
+  <div class="warning">Prototype note: this console uses a single local administrator token. Production requires bank-side RBAC/MFA, signed configuration, dual approval of allow-list changes, central audit logging and secret storage.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);const token=()=>$("token").value.trim();const headers=()=>({"Authorization":`Bearer ${token()}`});
+async function json(url,opts={}){const res=await fetch(url,{...opts,headers:{...headers(),...(opts.headers||{})}});if(!res.ok)throw new Error((await res.json()).detail||`HTTP ${res.status}`);return res.json()}
+function showRows(el,items,fields){el.replaceChildren();if(!items.length){el.textContent="No records yet.";return;}items.forEach(x=>{const row=document.createElement("div");row.className="table-row";row.textContent=fields.map(k=>`${k}: ${x[k]??"-"}`).join(" · ");el.append(row)})}
+function showSources(items){
+  const el=$('sources');el.replaceChildren();
+  if(!items.length){el.textContent='No records yet.';return;}
+  items.forEach(source=>{
+    const row=document.createElement('div');row.className='table-row source-row';
+    const summary=document.createElement('span');
+    summary.textContent=`id: ${source.id} · ${source.title} · ${source.source_type} · ${source.status} · synthetic: ${source.synthetic} · active: ${source.active}`;
+    row.append(summary);
+    if(source.active){
+      const retire=document.createElement('button');retire.type='button';retire.textContent='Retire from active index';
+      retire.addEventListener('click',async()=>{
+        if(!window.confirm(`Remove source #${source.id} from the active index? The previous generation remains available for rollback.`))return;
+        try{const result=await json(`/v1/admin/sources/${source.id}/retire?reason=retired%20by%20administrator`,{method:'POST'});$('message').textContent=`Source retired. Active generation: ${result.current_generation_id}`;await load();}
+        catch(error){$('message').textContent=error.message;}
+      });
+      row.append(retire);
+    }
+    el.append(row);
+  });
+}
+async function load(){try{const [status,sources,gens]=await Promise.all([json('/v1/admin/status'),json('/v1/admin/sources'),json('/v1/admin/generations')]);$('status').textContent=JSON.stringify(status,null,2);showRows($('runs'),status.recent_runs||[],['id','status','discovered','authorised','fetched','indexed','held','failures']);showSources(sources.sources||[]);showRows($('generations'),gens.generations||[],['id','status','note','previous_id']);$('message').textContent='Status loaded.';}catch(e){$('message').textContent=e.message}}
+$('load').onclick=load;$('refresh').onclick=async()=>{try{$('message').textContent='Starting guarded refresh…';const r=await json('/v1/admin/refresh',{method:'POST'});$('message').textContent=JSON.stringify(r);await load()}catch(e){$('message').textContent=e.message}};
+$('upload').onsubmit=async e=>{e.preventDefault();try{const fd=new FormData(e.target);const r=await fetch('/v1/admin/ingest',{method:'POST',headers:headers(),body:fd});const data=await r.json();if(!r.ok)throw new Error(data.detail||'Upload failed');$('message').textContent=`Indexed ${data.indexed_chunks} chunks in generation ${data.generation_id}`;await load()}catch(err){$('message').textContent=err.message}};
+</script>
+</body></html>

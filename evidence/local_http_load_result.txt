@@ -1,0 +1,1 @@
+{'target': 'http://127.0.0.1:8766', 'requests': 40, 'concurrency': 10, 'success': 40, 'errors': 0, 'p50_ms': 40.0, 'max_ms': 767.43}

@@ -1,0 +1,144 @@
+{
+  "chat": {
+    "session_id": "1a1556d19cdf4bd2ac83f8c322d101fb",
+    "answer": "DEMO DATA ONLY — this is synthetic test content, not an AU Bank product, fee, rate or policy.\n\n[1] SYNTHETIC DEMONSTRATION CONTENT ONLY. The fictional Demo Savings Account Alpha has a sample monthly service charge of 2 demo credits. This made-up value is for software testing only and is not an AU Bank product, fee, rate or policy. Customers must check the bank's approved schedule of charges for actual terms.\n\n[2] Yeh sirf synthetic demo content hai. Fictional Demo Savings Account Alpha ka sample monthly service charge 2 demo credits hai. Yeh real AU Bank product, fee, rate ya policy nahi hai. Actual terms ke liye bank ki approved schedule of charges check karein.",
+    "action": "answer",
+    "language": "en",
+    "citations": [
+      {
+        "evidence_id": "D1-V1-C0",
+        "title": "Synthetic demo: Savings Account Alpha (English)",
+        "url": "demo://au-compass/synthetic/savings-alpha-en",
+        "excerpt": "SYNTHETIC DEMONSTRATION CONTENT ONLY. The fictional Demo Savings Account Alpha has a sample monthly service charge of 2 demo credits. This made-up value is for software testing only and is not an AU Bank product, fee, rate or policy. Customers must check the bank's approved schedule of charges for actual terms.",
+        "source_type": "synthetic_demo",
+        "is_synthetic": true,
+        "status": "current"
+      },
+      {
+        "evidence_id": "D4-V1-C0",
+        "title": "Synthetic demo: Savings Account Alpha (Hinglish)",
+        "url": "demo://au-compass/synthetic/savings-alpha-hinglish",
+        "excerpt": "Yeh sirf synthetic demo content hai. Fictional Demo Savings Account Alpha ka sample monthly service charge 2 demo credits hai. Yeh real AU Bank product, fee, rate ya policy nahi hai. Actual terms ke liye bank ki approved schedule of charges check karein.",
+        "source_type": "synthetic_demo",
+        "is_synthetic": true,
+        "status": "current"
+      }
+    ],
+    "confidence": 0.881,
+    "warnings": [],
+    "synthetic_demo": true
+  },
+  "admin_status": {
+    "current_generation_id": 1,
+    "active_documents": 6,
+    "active_chunks": 6,
+    "last_successful_refresh": null,
+    "allowlist": {
+      "version": 1,
+      "approved_scopes": [],
+      "exclusions": [
+        "/login",
+        "/signin",
+        "/account",
+        "/my-account",
+        "/api/",
+        "/admin",
+        "/checkout"
+      ]
+    },
+    "recent_runs": []
+  },
+  "sources": {
+    "sources": [
+      {
+        "id": 6,
+        "url": "demo://au-compass/synthetic/marked-document",
+        "title": "Synthetic demo: Marked-discontinued applicability case",
+        "version": 1,
+        "latest_version": 1,
+        "source_type": "synthetic_demo",
+        "status": "marked_discontinued",
+        "synthetic": true,
+        "content_hash": "a58a9ec174232faf0a6a23b628b31e1016f16dfb4bf1d463d564f85c265cedf4",
+        "active": true,
+        "updated_at": "2026-12-19T05:52:53.871236"
+      },
+      {
+        "id": 5,
+        "url": "demo://au-compass/synthetic/document-checklist-en",
+        "title": "Synthetic demo: Example document checklist",
+        "version": 1,
+        "latest_version": 1,
+        "source_type": "synthetic_demo",
+        "status": "current",
+        "synthetic": true,
+        "content_hash": "33966ad2265d115583d272704adfe215951604376201551317d7bbf65eef32c6",
+        "active": true,
+        "updated_at": "2026-12-19T05:52:53.869357"
+      },
+      {
+        "id": 4,
+        "url": "demo://au-compass/synthetic/savings-alpha-hinglish",
+        "title": "Synthetic demo: Savings Account Alpha (Hinglish)",
+        "version": 1,
+        "latest_version": 1,
+        "source_type": "synthetic_demo",
+        "status": "current",
+        "synthetic": true,
+        "content_hash": "1dcfdbd7c04090e6b636582e69e777b36b662ba9911578db8683ae2ecc1c4a18",
+        "active": true,
+        "updated_at": "2026-12-19T05:52:53.867403"
+      },
+      {
+        "id": 3,
+        "url": "demo://au-compass/synthetic/savings-alpha-hi",
+        "title": "Synthetic demo: बचत खाता अल्फा (Hindi)",
+        "version": 1,
+        "latest_version": 1,
+        "source_type": "synthetic_demo",
+        "status": "current",
+        "synthetic": true,
+        "content_hash": "b4d70dccd08e5208c65f6e8db6bb12dfa16f9289ea69b1acf4fdb9abddeca0d0",
+        "active": true,
+        "updated_at": "2026-12-19T05:52:53.865469"
+      },
+      {
+        "id": 2,
+        "url": "demo://au-compass/synthetic/savings-beta-en",
+        "title": "Synthetic demo: Savings Account Beta (English)",
+        "version": 1,
+        "latest_version": 1,
+        "source_type": "synthetic_demo",
+        "status": "current",
+        "synthetic": true,
+        "content_hash": "7135f781faa8f00e7536eee076486ab99f4a58d1d85993a7b5cf768ed0bbef37",
+        "active": true,
+        "updated_at": "2026-12-19T05:52:53.863253"
+      },
+      {
+        "id": 1,
+        "url": "demo://au-compass/synthetic/savings-alpha-en",
+        "title": "Synthetic demo: Savings Account Alpha (English)",
+        "version": 1,
+        "latest_version": 1,
+        "source_type": "synthetic_demo",
+        "status": "current",
+        "synthetic": true,
+        "content_hash": "573648235805232396392163173c211137699b91cb40aaf0590c41449440aca7",
+        "active": true,
+        "updated_at": "2026-12-19T05:52:53.859543"
+      }
+    ]
+  },
+  "refresh": {
+    "run_id": 1,
+    "status": "blocked_no_authorisation",
+    "discovered": 0,
+    "authorised": 0,
+    "fetched": 0,
+    "indexed": 0,
+    "held": 0,
+    "failures": 0,
+    "message": "No approved host/path scopes configured; no external requests were made."
+  }
+}

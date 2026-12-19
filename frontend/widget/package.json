@@ -1,0 +1,8 @@
+{
+  "name": "au-compass-widget",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Lightweight embeddable AU Compass proof-of-concept widget",
+  "scripts": { "build": "tsc -p tsconfig.json" },
+  "devDependencies": { "typescript": "^5.5.0" }
+}
