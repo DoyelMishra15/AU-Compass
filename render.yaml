@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: au-compass-doyel-2026
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: demo
+      - key: DEMO_SEED_ENABLED
+        value: "true"
+      - key: CRAWL_SCHEDULER_ENABLED
+        value: "false"
+      - key: ALLOWED_HOSTS
+        value: ""
+      - key: DATABASE_URL
+        value: "sqlite:////app/data/au_compass.db"
+      - key: EMBEDDING_PROVIDER
+        value: hashing
+      - key: LLM_PROVIDER
+        value: extractive
+      - key: ADMIN_API_TOKEN
+        generateValue: true
